@@ -3,6 +3,7 @@
 // ==========================================
 const SUPABASE_URL = "https://dhzkkpsdowpsneozkhvt.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_uLdZ-Lj2jEWMmyyFNl7W7w_oXlom5lN";
+const GA4_MEASUREMENT_ID = "G-YZ7S374VEY";
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -59,6 +60,24 @@ let allWallpapers = [];
 let currentUser = null;
 let selectedFiles = [];
 
+function initGA4(measurementId = GA4_MEASUREMENT_ID) {
+  if (!measurementId) return;
+  if (document.getElementById('ga4-gtag-script')) return;
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+
+  const s = document.createElement('script');
+  s.id = 'ga4-gtag-script';
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+  document.head.appendChild(s);
+
+  gtag('js', new Date());
+  gtag('config', measurementId);
+}
+
 function injectFuturisticTheme() {
   const style = document.createElement('style');
   style.textContent = [
@@ -86,6 +105,7 @@ function injectFuturisticTheme() {
 }
 
 function renderShell(activePage) {
+  initGA4();
   injectFuturisticTheme();
 
   const bg = document.createElement('div');
@@ -165,6 +185,7 @@ function renderShell(activePage) {
         <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
           <a href="index.html" class="hover:text-cyan-300 transition">Home</a>
           <a href="explore.html" class="hover:text-cyan-300 transition">Catalog</a>
+          <a href="about.html" class="hover:text-cyan-300 transition">About</a>
           <a href="privacy.html" class="hover:text-cyan-300 transition">Privacy Policy</a>
           <a href="terms.html" class="hover:text-cyan-300 transition">Terms</a>
           <a href="dmca.html" class="hover:text-cyan-300 transition">DMCA</a>
