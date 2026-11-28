@@ -9,6 +9,10 @@
       "destination": "/api/home"
     },
     {
+      "source": "/explore.html",
+      "destination": "/api/explore"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     },
