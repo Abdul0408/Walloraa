@@ -3,13 +3,15 @@ const SUPABASE_ANON_KEY = "sb_publishable_uLdZ-Lj2jEWMmyyFNl7W7w_oXlom5lN";
 const SITE_URL = "https://walloraa.vercel.app";
 
 const CATEGORIES = [
-  "Beauty",
+  "Celebrities",
+  "AMOLED Dark",
+  "Anime",
   "Abstract",
   "Nature",
   "Cars & Bikes",
-  "Anime",
-  "Minimal",
-  "AMOLED Dark"
+  "Animals",
+  "Architecture",
+  "Minimal"
 ];
 
 function escapeXml(str = "") {
@@ -21,11 +23,30 @@ function escapeXml(str = "") {
     .replace(/'/g, "&apos;");
 }
 
+function buildSeoImageTitle(wp) {
+  const rawTitle = String(wp.title || "Walloraa 4K").trim();
+  const res = String(wp.resolution || "4K UHD").trim();
+  const cat = String(wp.category || "4K").trim();
+
+  const numMatch = rawTitle.match(/^(.*?)\s*(#\d+)$/);
+  const baseName = numMatch ? numMatch[1].trim() : rawTitle;
+  const numTag = numMatch ? ` (${numMatch[2]})` : "";
+
+  const hasWallpaperWord = /wallpaper/i.test(baseName);
+  const hasResWord = /\b(4k|8k|5k|hd|uhd)\b/i.test(baseName);
+  const isMobileFocused = cat === "Celebrities" || /mobile/i.test(res);
+
+  const cleanRes = /mobile/i.test(res) ? "4K" : res;
+  const resPart = hasResWord ? "" : ` ${cleanRes}`;
+  const wpPart = hasWallpaperWord ? "" : (isMobileFocused ? " Mobile Wallpaper" : " Wallpaper");
+
+  return `${baseName}${resPart}${wpPart}${numTag}`.replace(/\s+/g, " ").trim();
+}
+
 export default async function handler(req, res) {
   try {
-    // Fetch all wallpapers (up to 5,000) from Supabase REST API
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/wallpapers?select=id,title,image_url,created_at&order=created_at.desc&limit=5000`,
+      `${SUPABASE_URL}/rest/v1/wallpapers?select=id,title,category,resolution,image_url,created_at&order=created_at.desc&limit=5000`,
       {
         headers: {
           apikey: SUPABASE_ANON_KEY,
@@ -61,7 +82,6 @@ export default async function handler(req, res) {
     <priority>0.85</priority>
   </url>`;
 
-    // Category pages
     for (const cat of CATEGORIES) {
       urls += `
   <url>
@@ -72,12 +92,12 @@ export default async function handler(req, res) {
   </url>`;
     }
 
-    // Individual 4K Wallpaper pages + Google Image Sitemap tags
     for (const wp of wallpapers) {
       const lastmod = wp.created_at
         ? new Date(wp.created_at).toISOString().split("T")[0]
         : today;
       const pageUrl = `${SITE_URL}/wallpaper.html?id=${encodeURIComponent(wp.id)}`;
+      const seoTitle = buildSeoImageTitle(wp);
 
       urls += `
   <url>
@@ -89,7 +109,7 @@ export default async function handler(req, res) {
         ? `
     <image:image>
       <image:loc>${escapeXml(wp.image_url)}</image:loc>
-      <image:title>${escapeXml(wp.title || "Walloraa 4K Wallpaper")}</image:title>
+      <image:title>${escapeXml(seoTitle)}</image:title>
     </image:image>`
         : ""
     }
