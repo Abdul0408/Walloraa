@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contact Us — Walloraa 4K</title>
   <meta name="description" content="Contact Walloraa Studio for support, feedback, partnerships, or DMCA inquiries." />
+  <link rel="canonical" href="https://walloraa.vercel.app/contact.html" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -33,7 +34,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block font-mono-tech text-[11px] uppercase text-slate-300 mb-1.5">Your Name</label>
-            <input id="contactName" type="text" required placeholder="Alex Mercer" class="w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400" />
+            <input id="contactName" type="text" required placeholder="Your Name" class="w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400" />
           </div>
           <div>
             <label class="block font-mono-tech text-[11px] uppercase text-slate-300 mb-1.5">Email Address</label>
@@ -59,11 +60,15 @@
         <button type="submit" class="w-full btn-cyber py-3.5 rounded-xl font-bold text-sm text-white shadow-xl cursor-pointer">
           Send Message →
         </button>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed pt-1">
+          Note: Clicking Send opens your default email app. If no mail app opens on your device, email <span class="font-mono-tech text-cyan-300">support@walloraa.com</span> directly with your details.
+        </p>
       </form>
     </div>
   </main>
 
-  <script src="app.js"></script>
+  <script src="/app.js"></script>
   <script>
     renderShell('');
     loadWalloraaData();
@@ -75,7 +80,7 @@
       const subject = document.getElementById('contactSubject').value;
       const msg = document.getElementById('contactMsg').value.trim();
 
-      showToast('Opening your email client to send...');
+      showToast('Opening your email app...');
       const body = encodeURIComponent(`Name: ${name}\nReply-To: ${email}\n\n${msg}`);
       window.location.href = `mailto:support@walloraa.com?subject=${encodeURIComponent('[Walloraa] ' + subject)}&body=${body}`;
     }
